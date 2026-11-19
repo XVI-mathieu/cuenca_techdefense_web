@@ -18,10 +18,10 @@ class ControleurAjax
         $this->repondre($noms);
     }
 
-    /** Vérifie en direct si un e-mail correspond déjà à un client (formulaire de commande). */
+    /** Vérifie en direct si un e-mail est déjà utilisé par un AUTRE client (formulaire de commande). */
     public function verifierEmail()
     {
-        $this->repondre(['existe' => ModeleClient::emailExiste(trim($_GET['email'] ?? ''))]);
+        $this->repondre(['existe' => ModeleClient::emailExiste(trim($_GET['email'] ?? ''), (int)($_SESSION['id_client'] ?? 0))]);
     }
 
     private function repondre($donnees)

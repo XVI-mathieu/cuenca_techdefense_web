@@ -1,6 +1,6 @@
 <?php
 /**
- * Vue : formulaire de commande. Les contrôles JavaScript (validation.js) et la vérification Ajax
+ * Vue : formulaire de commande, pré-rempli avec la fiche du client connecté. Les contrôles JavaScript (validation.js) et la vérification Ajax
  * de l'e-mail (ajax.js) s'appliquent grâce à la classe « controle » et aux attributs data-controle.
  */
 ?>
@@ -37,44 +37,32 @@
     </div>
 
     <h2 class="titre-section">👤 Vos informations</h2>
+    <p class="aide">Connecté en tant que <strong><?php echo htmlspecialchars(VariablesGlobales::$prenomConnecte); ?></strong> :
+       la commande est enregistrée sur votre compte. Vérifiez vos informations, vous pouvez les corriger.</p>
     <form class="controle" method="post" action="index.php?controleur=Commande&action=confirmer" novalidate>
 
         <fieldset>
-            <legend>Compte client</legend>
-
-            <label for="id_client">Client existant</label>
-            <select id="id_client" name="id_client">
-                <option value="">— Nouveau client —</option>
-                <?php foreach (VariablesGlobales::$lesClients as $unClient) : ?>
-                    <option value="<?php echo (int)$unClient->id; ?>"
-                        <?php echo ((($_POST['id_client'] ?? '') == $unClient->id) ? 'selected' : ''); ?>>
-                        <?php echo htmlspecialchars($unClient->prenom . ' ' . $unClient->nom . ' — ' . $unClient->ville); ?>
-                    </option>
-                <?php endforeach; ?>
-            </select>
-            <br style="clear:both;">
-
-            <p class="aide">Ou remplissez les champs ci-dessous pour créer un nouveau compte :</p>
+            <legend>Vos coordonnées</legend>
 
             <label for="prenom">Prénom</label>
             <input type="text" id="prenom" name="prenom" data-controle="texte" placeholder="Prénom"
-                   value="<?php echo htmlspecialchars($_POST['prenom'] ?? ''); ?>">
+                   value="<?php echo htmlspecialchars(VariablesGlobales::$client->prenom); ?>">
             <br style="clear:both;">
 
             <label for="nom">Nom</label>
             <input type="text" id="nom" name="nom" data-controle="texte" placeholder="Nom de famille"
-                   value="<?php echo htmlspecialchars($_POST['nom'] ?? ''); ?>">
+                   value="<?php echo htmlspecialchars(VariablesGlobales::$client->nom); ?>">
             <br style="clear:both;">
 
             <label for="email">E-mail</label>
             <input type="email" id="email" name="email" data-controle="email" placeholder="votre@email.fr"
-                   value="<?php echo htmlspecialchars($_POST['email'] ?? ''); ?>">
-            <span id="etat-email" class="etat-champ"></span>
+                   value="<?php echo htmlspecialchars(VariablesGlobales::$client->email); ?>">
+            <span id="etat-email"></span>
             <br style="clear:both;">
 
             <label for="tel">Téléphone</label>
             <input type="text" id="tel" name="tel" data-controle="tel" data-optionnel placeholder="06 12 34 56 78"
-                   value="<?php echo htmlspecialchars($_POST['tel'] ?? ''); ?>">
+                   value="<?php echo htmlspecialchars(VariablesGlobales::$client->tel); ?>">
             <br style="clear:both;">
         </fieldset>
 
@@ -83,17 +71,17 @@
 
             <label for="rue">Rue</label>
             <input type="text" id="rue" name="rue" class="champ-large" placeholder="N° et nom de rue"
-                   value="<?php echo htmlspecialchars($_POST['rue'] ?? ''); ?>">
+                   value="<?php echo htmlspecialchars(VariablesGlobales::$client->rue); ?>">
             <br style="clear:both;">
 
             <label for="codePostal">Code postal</label>
             <input type="text" id="codePostal" name="codePostal" data-controle="cp" placeholder="75000"
-                   value="<?php echo htmlspecialchars($_POST['codePostal'] ?? ''); ?>">
+                   value="<?php echo htmlspecialchars(str_pad(VariablesGlobales::$client->codePostal, 5, '0', STR_PAD_LEFT)); ?>">
             <br style="clear:both;">
 
             <label for="ville">Ville</label>
             <input type="text" id="ville" name="ville" data-controle="texte" placeholder="Paris"
-                   value="<?php echo htmlspecialchars($_POST['ville'] ?? ''); ?>">
+                   value="<?php echo htmlspecialchars(VariablesGlobales::$client->ville); ?>">
             <br style="clear:both;">
         </fieldset>
 

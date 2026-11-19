@@ -24,10 +24,14 @@ class ModeleClient extends ModelePDO
              ville = :ville, tel = :tel, email = :email WHERE id = :id', $c);
     }
 
-    /** Sert à l'Ajax « cet e-mail existe-t-il déjà ? » */
-    public static function emailExiste($email)
+    /**
+     * Sert à l'Ajax « cet e-mail est-il déjà utilisé ? ».
+     * @param int $sauf Identifiant du client à ignorer (le client connecté peut garder son propre e-mail)
+     */
+    public static function emailExiste($email, $sauf = 0)
     {
-        return self::getUnTuple('SELECT id FROM client WHERE email = :email', ['email' => $email]) !== false;
+        return self::getUnTuple('SELECT id FROM client WHERE email = :email AND id <> :sauf',
+            ['email' => $email, 'sauf' => $sauf]) !== false;
     }
 }
 ?>

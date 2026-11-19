@@ -1,5 +1,5 @@
 <section>
-    <div class="titre">Administration — Accès réservé</div>
+    <div class="titre">Connexion — Administrateurs et clients</div>
 
     <?php if (VariablesGlobales::$message !== '') : ?>
         <p class="message"><?php echo htmlspecialchars(VariablesGlobales::$message); ?></p>

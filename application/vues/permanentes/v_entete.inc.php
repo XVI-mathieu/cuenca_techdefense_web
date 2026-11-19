@@ -220,7 +220,7 @@
                         <?php endif; ?>
                     </a></li>
                     <li><a href="index.php?controleur=Contact&action=afficherContact">✉️ Contact</a></li>
-                    <li><a href="index.php?controleur=Admin&action=afficherIndexAdmin"><?php echo VariablesGlobales::$loginAdmin === '' ? '🔑 Se connecter' : '⚙️ Administration'; ?></a></li>
+                    <?php require Chemins::VUES_PERMANENTES . 'v_lien_connexion.inc.php'; ?>
                 </ul>
             </nav>
         </div>

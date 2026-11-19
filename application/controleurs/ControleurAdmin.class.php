@@ -1,6 +1,6 @@
 <?php
 /**
- * Partie administration : connexion (session + cookie) puis gestion des catégories, produits,
+ * Connexion (session + cookie) des administrateurs ET des clients, puis gestion des catégories, produits,
  * fournisseurs, clients et commandes (ajout / modification / suppression).
  * Chaque action de gestion commence par verifierAdmin() : sans connexion, l'accès est refusé.
  */
@@ -14,11 +14,11 @@ class ControleurAdmin
 
     // region Connexion, session et cookie
 
-    /** Page d'accueil de l'administration, ou formulaire de connexion si personne n'est connecté. */
+    /** Page d'accueil de l'administration, ou formulaire de connexion si aucun administrateur n'est connecté. */
     public function afficherIndexAdmin()
     {
         if (!isset($_SESSION['login_admin'])) {
-            return $this->afficherConnexion('');
+            return $this->afficherConnexion(isset($_SESSION['id_client']) ? 'Cette page est réservée aux administrateurs.' : '');
         }
         VariablesGlobales::$statistiques = [
             'Produits'     => ModeleProduit::getNb(),
@@ -30,6 +30,12 @@ class ControleurAdmin
         require Chemins::VUES_ADMIN . 'v_index_admin.inc.php';
     }
 
+    /** Formulaire de connexion proposé à un visiteur qui veut commander sans être connecté. */
+    public function connecterPourCommander()
+    {
+        $this->afficherConnexion('Connectez-vous avec votre compte client pour passer commande.');
+    }
+
     /** Contrôle le login / mot de passe reçus du formulaire. */
     public function verifierConnexion()
     {
@@ -37,22 +43,35 @@ class ControleurAdmin
             return $this->refuserAcces('Trop de tentatives : fermez le navigateur puis réessayez.');
         }
 
-        $login = trim($_POST['login'] ?? '');
-        if (!ModeleUtilisateur::estAdmin($login, $_POST['passe'] ?? '')) {
+        $login  = trim($_POST['login'] ?? '');
+        $compte = ModeleUtilisateur::authentifier($login, $_POST['passe'] ?? '');
+        if ($compte === false) {
             $_SESSION['echecs_connexion'] = ($_SESSION['echecs_connexion'] ?? 0) + 1;
             return $this->refuserAcces('Login ou mot de passe incorrect.');
         }
 
         session_regenerate_id(true);   // nouvel identifiant de session : protège du vol de session
         unset($_SESSION['echecs_connexion']);
-        $_SESSION['login_admin'] = $login;
         $this->memoriserLogin($login, isset($_POST['memoriser_login']));
-        // Redirection : la page suivante affiche « Administration » dans le menu et un F5 ne renvoie pas le formulaire
-        header('Location:index.php?controleur=Admin&action=afficherIndexAdmin');
+
+        // Un compte client (typeCompte = client) peut commander ; un employé administrateur accède à la gestion
+        if ($compte->typeCompte === 'client' && $compte->idClient !== null) {
+            $client = ModeleClient::getById($compte->idClient);
+            $_SESSION['id_client']     = (int)$compte->idClient;
+            $_SESSION['prenom_client'] = $client->prenom;
+            $suite = (new Panier())->estVide() ? 'index.php' : 'index.php?controleur=Commande&action=afficher';
+        } elseif ($compte->isAdmin == 1) {
+            $_SESSION['login_admin'] = $login;
+            $suite = 'index.php?controleur=Admin&action=afficherIndexAdmin';
+        } else {
+            return $this->refuserAcces('Ce compte n\'a pas accès au site.');
+        }
+        // Redirection : la page suivante affiche le bon menu et un F5 ne renvoie pas le formulaire
+        header('Location:' . $suite);
         exit;
     }
 
-    /** Détruit la session ; le cookie du login mémorisé est conservé (c'est son rôle). */
+    /** Détruit la session (administrateur ou client) ; le cookie du login mémorisé est conservé (c'est son rôle). */
     public function seDeconnecter()
     {
         $_SESSION = [];

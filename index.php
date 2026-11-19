@@ -5,7 +5,7 @@
  * Sans paramètre, la page d'accueil est affichée.
  */
 
-// Session : panier et connexion à l'administration
+// Session : panier et connexion (administrateur ou client)
 session_start();
 // Tampon de sortie : permet les redirections (header) après un affichage partiel
 ob_start();
@@ -47,7 +47,8 @@ if ($controleur === 'Ajax' && $actionExiste) {
 // Données communes à toutes les pages : menu des catégories et pastille du panier
 VariablesGlobales::$lesCategories   = ModeleCategorie::getLesTuples();
 VariablesGlobales::$nbArticlesPanier = (new Panier())->getNbArticles();
-VariablesGlobales::$loginAdmin       = $_SESSION['login_admin'] ?? '';   // vide = personne de connecté
+VariablesGlobales::$loginAdmin       = $_SESSION['login_admin'] ?? '';   // vide = aucun administrateur connecté
+VariablesGlobales::$prenomConnecte   = $_SESSION['prenom_client'] ?? '';  // vide = aucun client connecté
 
 require Chemins::VUES_PERMANENTES . 'v_entete.inc.php';
 require Chemins::VUES_PERMANENTES . 'v_viewed3d.inc.php';

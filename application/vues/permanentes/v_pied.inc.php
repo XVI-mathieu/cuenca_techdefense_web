@@ -8,7 +8,7 @@
                 <li>|</li>
                 <li><a href="index.php?controleur=Contact&action=afficherContact">✉️ Contact</a></li>
                 <li>|</li>
-                <li><a href="index.php?controleur=Admin&action=afficherIndexAdmin"><?php echo VariablesGlobales::$loginAdmin === '' ? '🔑 Se connecter' : '⚙️ Administration'; ?></a></li>
+                <?php require Chemins::VUES_PERMANENTES . 'v_lien_connexion.inc.php'; ?>
             </ul>
         </nav>
         <p>TechDefense — Votre boutique en ligne de confiance &copy; <?php echo date('Y'); ?></p>

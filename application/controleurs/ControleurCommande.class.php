@@ -1,39 +1,37 @@
 <?php
-/** Passage de la commande : choix ou création du client, puis enregistrement du panier en base. */
+/**
+ * Passage de la commande. Par sécurité, seul un CLIENT CONNECTÉ peut commander, et uniquement pour lui-même :
+ * le client est toujours celui de la session, jamais un identifiant reçu du formulaire.
+ */
 class ControleurCommande
 {
-    /** Affiche le formulaire de commande (le panier ne doit pas être vide). */
+    /** Champs de la fiche client modifiables depuis le formulaire de commande */
+    const CHAMPS = ['nom', 'prenom', 'rue', 'codePostal', 'ville', 'tel', 'email'];
+
+    /** Affiche le formulaire, pré-rempli avec la fiche du client connecté (le panier ne doit pas être vide). */
     public function afficher()
     {
+        $idClient = $this->exigerClientConnecte();
         $this->exigerPanierNonVide();
-        $this->afficherFormulaire('');
+        $this->afficherFormulaire($idClient, '');
     }
 
-    /** Valide le formulaire puis enregistre la commande et ses lignes. */
+    /** Valide le formulaire, met à jour la fiche du client puis enregistre la commande et ses lignes. */
     public function confirmer()
     {
-        $panier = $this->exigerPanierNonVide();
+        $idClient = $this->exigerClientConnecte();
+        $panier   = $this->exigerPanierNonVide();
 
-        // region Client : existant (liste déroulante) ou nouveau (champs saisis)
-        $idClient = (int)($_POST['id_client'] ?? 0);
-        if ($idClient > 0) {
-            $client = ModeleClient::getById($idClient);
-            if (!$client) {
-                return $this->afficherFormulaire('Ce client n\'existe pas.');
-            }
-            $prenom = $client->prenom;
-        } else {
-            $nouveau = [];
-            foreach (['nom', 'prenom', 'rue', 'codePostal', 'ville', 'tel', 'email'] as $champ) {
-                $nouveau[$champ] = trim($_POST[$champ] ?? '');
-            }
-            $erreur = $this->controlerNouveauClient($nouveau);
-            if ($erreur !== '') {
-                return $this->afficherFormulaire($erreur);
-            }
-            $idClient = ModeleClient::ajouter($nouveau);
-            $prenom   = $nouveau['prenom'];
+        // region Informations du client : contrôles puis mise à jour de sa fiche
+        $infos = [];
+        foreach (self::CHAMPS as $champ) {
+            $infos[$champ] = trim($_POST[$champ] ?? '');
         }
+        $erreur = $this->controlerClient($infos, $idClient);
+        if ($erreur !== '') {
+            return $this->afficherFormulaire($idClient, $erreur);
+        }
+        ModeleClient::modifier($infos + ['id' => $idClient]);
         // endregion
 
         // region Commande et lignes de commande
@@ -47,10 +45,21 @@ class ControleurCommande
         VariablesGlobales::$panierCommande = $panier->getLignes();
         VariablesGlobales::$totalPanier    = $panier->getTotal();
         VariablesGlobales::$idCommande     = $idCommande;
-        VariablesGlobales::$prenomClient   = $prenom;
+        VariablesGlobales::$prenomClient   = $infos['prenom'];
         $panier->vider();
 
         require Chemins::VUES . 'v_commande_confirmee.inc.php';
+    }
+
+    /** @return int Identifiant du client connecté ; sans connexion, redirige vers le formulaire de connexion. */
+    private function exigerClientConnecte()
+    {
+        $idClient = (int)($_SESSION['id_client'] ?? 0);
+        if ($idClient === 0) {
+            header('Location: index.php?controleur=Admin&action=connecterPourCommander');
+            exit;
+        }
+        return $idClient;
     }
 
     /** @return Panier Le panier ; redirige vers l'affichage du panier s'il est vide. */
@@ -64,12 +73,19 @@ class ControleurCommande
         return $panier;
     }
 
-    private function afficherFormulaire($erreur)
+    /** Affiche le formulaire : fiche du client en base, remplacée par les valeurs saisies après une erreur. */
+    private function afficherFormulaire($idClient, $erreur)
     {
+        $client = ModeleClient::getById($idClient);
+        foreach (self::CHAMPS as $champ) {
+            if (isset($_POST[$champ])) {
+                $client->$champ = $_POST[$champ];
+            }
+        }
         $panier = new Panier();
+        VariablesGlobales::$client          = $client;
         VariablesGlobales::$lesLignesPanier = $panier->getLignes();
         VariablesGlobales::$totalPanier     = $panier->getTotal();
-        VariablesGlobales::$lesClients      = ModeleClient::getLesTuples();
         VariablesGlobales::$message         = $erreur;
         require Chemins::VUES . 'v_commande.inc.php';
     }
@@ -78,13 +94,16 @@ class ControleurCommande
      * Contrôles côté serveur (ceux du JavaScript peuvent être contournés).
      * @return string Message d'erreur, ou chaîne vide si tout est correct
      */
-    private function controlerNouveauClient($c)
+    private function controlerClient($c, $idClient)
     {
         if ($c['nom'] === '' || $c['prenom'] === '' || $c['ville'] === '') {
-            return 'Nom, prénom et ville sont obligatoires pour un nouveau client.';
+            return 'Nom, prénom et ville sont obligatoires.';
         }
         if (!filter_var($c['email'], FILTER_VALIDATE_EMAIL)) {
             return 'L\'adresse e-mail n\'est pas valide.';
+        }
+        if (ModeleClient::emailExiste($c['email'], $idClient)) {
+            return 'Cet e-mail est déjà utilisé par un autre client.';
         }
         if (!preg_match('/^\d{5}$/', $c['codePostal'])) {
             return 'Le code postal doit contenir 5 chiffres.';

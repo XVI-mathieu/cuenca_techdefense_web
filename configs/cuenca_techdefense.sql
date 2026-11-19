@@ -375,6 +375,18 @@ INSERT INTO client(nom, prenom, rue, codePostal, ville, tel, email) VALUES
 ('Jacobs',      'Myriam',     '6 place Stanislas',            54000, 'Nancy',          '0600000100', 'myriam.jacobs@email.fr');
 
 -- ============================================
+-- COMPTES DES CLIENTS : un compte utilisateur (typeCompte = client) par client
+--   login        = nom de famille du client
+--   mot de passe = prénom + identifiant du client   (ex. Jean1, Sophie2), stocké en SHA-1
+-- Ils permettent de commander sur le site : le formulaire de commande est pré-rempli.
+-- Un nom déjà utilisé par un autre compte est ignoré (login unique).
+-- ============================================
+INSERT IGNORE INTO utilisateur(login, passe, email, isAdmin, role, typeCompte, idClient)
+SELECT nom, SHA1(CONCAT(prenom, id)), email, 0, 'lecteur', 'client', id
+FROM client
+WHERE id NOT IN (SELECT idClient FROM utilisateur WHERE idClient IS NOT NULL);
+
+-- ============================================
 -- COMMANDES (150 commandes)
 -- ============================================
 INSERT INTO commande(date, idClient) VALUES

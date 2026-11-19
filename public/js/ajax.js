@@ -1,7 +1,7 @@
 /**
  * Ajax (fetch) : échanges avec le serveur sans recharger la page.
  *  1. Autocomplétion de la recherche de produits (liste « suggestions »).
- *  2. Vérification en direct qu'un e-mail correspond déjà à un client (formulaire de commande).
+ *  2. Vérification en direct qu'un e-mail n'est pas déjà utilisé par un autre client (formulaire de commande).
  * Les réponses viennent de ControleurAjax (JSON).
  */
 
@@ -46,8 +46,9 @@ document.addEventListener('DOMContentLoaded', function () {
         email.addEventListener('blur', function () {
             if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email.value)) { champEmail.textContent = ''; return; }
             appelerAjax('verifierEmail', { email: email.value }).then(function (reponse) {
+                champEmail.className = 'erreur-champ';
                 champEmail.textContent = reponse.existe
-                    ? '✔ Cet e-mail est déjà client : vous pouvez aussi le choisir dans la liste « Client existant ».'
+                    ? '⚠ Cet e-mail est déjà utilisé par un autre client.'
                     : '';
             });
         });

@@ -1,5 +1,5 @@
 <?php
-/** Utilisateurs de la partie administration (hérite de ModelePDO). */
+/** Comptes utilisateurs : employés (dont l'administrateur) et clients du site (hérite de ModelePDO). */
 class ModeleUtilisateur extends ModelePDO
 {
     const TABLE = 'utilisateur';
@@ -7,14 +7,13 @@ class ModeleUtilisateur extends ModelePDO
 
     /**
      * Vérifie le login / mot de passe (mot de passe stocké en SHA-1 comme dans l'application Windows).
-     * @return bool true si l'utilisateur existe et est administrateur
+     * @return object|false Le compte (isAdmin, typeCompte, idClient), ou false si les identifiants sont faux
      */
-    public static function estAdmin($login, $passe)
+    public static function authentifier($login, $passe)
     {
-        $utilisateur = self::getUnTuple(
-            'SELECT isAdmin FROM utilisateur WHERE login = :login AND passe = :passe',
+        return self::getUnTuple(
+            'SELECT isAdmin, typeCompte, idClient FROM utilisateur WHERE login = :login AND passe = :passe',
             ['login' => $login, 'passe' => sha1($passe)]);
-        return $utilisateur !== false && $utilisateur->isAdmin == 1;
     }
 }
 ?>

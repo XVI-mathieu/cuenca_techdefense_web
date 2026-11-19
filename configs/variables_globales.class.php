@@ -20,10 +20,12 @@ class VariablesGlobales
     public static $lesCommandes;
     public static $statistiques  = [];  // nombre de produits, catégories, clients...
     public static $loginMemorise = '';  // login lu dans le cookie, pré-rempli sur le formulaire de connexion
-    public static $loginAdmin    = '';  // login de l'administrateur connecté (le menu affiche « Se connecter » si vide)
+    public static $loginAdmin    = '';  // login de l'administrateur connecté (le menu affiche « Se connecter » si personne n'est connecté)
+    public static $prenomConnecte = ''; // prénom du client connecté (vide si aucun client n'est connecté)
     // endregion
 
     // region Panier et commande
+    public static $client           = null;  // fiche du client connecté, pré-remplit le formulaire de commande
     public static $lesLignesPanier  = [];
     public static $totalPanier      = 0;
     public static $nbArticlesPanier = 0;
