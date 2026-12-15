@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <title>TechDefense — Vitrine de la boutique en ligne</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Vitrine statique de TechDefense, boutique en ligne PHP MVC de matériel technologique et de défense. Projet BTS SIO SLAM de Mathieu Cuenca.">
+    <link href="cuenca_techdefense%20-%20v_4/public/styles/style.css" rel="stylesheet" type="text/css">
+    <link href="cuenca_techdefense%20-%20v_4/public/styles/styleform.css" rel="stylesheet" type="text/css">
+    <style>
+        .bandeau-vitrine { background:#fff8e1; color:#5d4400; border-bottom:2px solid #f0c040; padding:8px 14px; font-size:14px; text-align:center; }
+        .bandeau-vitrine a { color:#7a4e00; font-weight:600; }
+        .note-vitrine { background:#eef4ff; border:1px solid #c5d6f5; border-radius:6px; padding:12px 16px; margin:14px 0; font-size:15px; }
+        .cart-info { margin-top: 14px; }
+    </style>
+</head>
+<body>
+    <div class="bandeau-vitrine">
+        🧪 Vitrine statique (GitHub Pages) : catalogue et panier de démonstration, sans serveur.
+        La version complète (PHP MVC + MySQL : comptes, commandes, administration) est décrite dans le
+        <a href="https://github.com/XVI-mathieu/cuenca_techdefense_web#readme">README du dépôt</a>.
+    </div>
+
+    <header>
+        <div class="header-inner">
+            <a href="#/">
+                <img src="cuenca_techdefense%20-%20v_4/public/images/logo.png" alt="TechDefense" title="Accueil" onerror="this.style.display='none'"/>
+            </a>
+            <h1>
+                🛡️ TechDefense
+                <span>Boutique en ligne · France</span>
+            </h1>
+            <button class="burger-btn" id="burgerBtn" aria-label="Menu" aria-expanded="false">
+                <span></span><span></span><span></span>
+            </button>
+            <nav id="menu_haut">
+                <ul>
+                    <li><a href="#/">🏠 Accueil</a></li>
+                    <li><a href="#/panier">🛒 Panier <span class="pastille-panier" id="pastille" style="display:none"></span></a></li>
+                    <li><a href="#/info/contact">✉️ Contact</a></li>
+                    <li><a href="#/info/connexion">🔑 Se connecter</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <div class="contenu-principal">
+<!-- Viewer 3D — Rafale (gauche) + Haas F1 (droite) -->
+
+<!-- ═══ VIEWER GAUCHE : Mirage ═══ -->
+<div id="viewer3d-container">
+    <canvas id="viewer3d"></canvas>
+    <div id="viewer3d-loading">Chargement du modèle...</div>
+</div>
+
+<!-- ═══ VIEWER DROITE : rafale ═══ -->
+<div id="viewer3d-container-right">
+    <canvas id="viewer3d-right"></canvas>
+    <div id="viewer3d-loading-right">Chargement du modèle...</div>
+</div>
+
+<style>
+/* ── Viewer GAUCHE ───────────────────────────────────── */
+#viewer3d-container {
+    position: fixed;
+    left: 0;
+    top: 90px;
+    bottom: 0;
+    width: calc((100vw - 1050px) / 2);
+    min-width: 80px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+#viewer3d {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: auto;
+}
+
+#viewer3d-label {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    right: 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(225, 6, 0, 0.7);
+    text-align: center;
+    pointer-events: none;
+}
+
+#viewer3d-loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    color: rgba(192,192,192,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+/* ── Viewer DROITE ───────────────────────────────────── */
+#viewer3d-container-right {
+    position: fixed;
+    right: 0;
+    top: 90px;
+    bottom: 0;
+    width: calc((100vw - 1050px) / 2);
+    min-width: 80px;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+#viewer3d-right {
+    width: 100%;
+    height: 100%;
+    display: block;
+    pointer-events: auto;
+}
+
+#viewer3d-label-right {
+    position: absolute;
+    bottom: 12px;
+    left: 0;
+    right: 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: rgba(225, 6, 0, 0.7);
+    text-align: center;
+    pointer-events: none;
+}
+
+#viewer3d-loading-right {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 0.7rem;
+    color: rgba(192,192,192,0.5);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    pointer-events: none;
+    white-space: nowrap;
+}
+</style>
+
+<!-- Three.js r128 depuis CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// ════════════════════════════════════════════════════════
+//  Fonction générique : crée un viewer 3D dans un container
+// ════════════════════════════════════════════════════════
+function creerViewer(opts) {
+    // opts = { canvasId, loadingId, containerId, modelPath, rotDir, camSide }
+    // rotDir  : +1 gauche→droite, -1 droite→gauche
+    // camSide : 'left' | 'right'
+
+    const canvas    = document.getElementById(opts.canvasId);
+    const loading   = document.getElementById(opts.loadingId);
+    const container = document.getElementById(opts.containerId);
+
+    // ── Renderer ─────────────────────────────────────────
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.shadowMap.enabled = false;
+
+    function getSize() {
+        return {
+            w: container.offsetWidth  || 200,
+            h: container.offsetHeight || 400
+        };
+    }
+
+    // ── Scène ────────────────────────────────────────────
+    const scene  = new THREE.Scene();
+    const { w, h } = getSize();
+    const camera = new THREE.PerspectiveCamera(45, w / h, 0.01, 100);
+
+    // Position caméra selon côté
+    if (opts.camSide === 'right') {
+        camera.position.set(-1.5, 2.5, 2.0); // vue 3/4 diagonale miroir
+    } else {
+        camera.position.set(1.5, 2.5, 2.0);
+    }
+    camera.lookAt(0, 0, 0);
+
+    function resize() {
+        const { w, h } = getSize();
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // ── Lumières ─────────────────────────────────────────
+    scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(5, 10, 5);
+    scene.add(dirLight);
+
+    // ── Chargement GLB ───────────────────────────────────
+    const loader = new THREE.GLTFLoader();
+    loader.load(
+        opts.modelPath,
+
+        function(gltf) {
+            loading.style.display = 'none';
+            const model = gltf.scene;
+
+            // Forcer animations à t=0 (verrière fermée, etc.)
+            if (gltf.animations && gltf.animations.length > 0) {
+                const mixer = new THREE.AnimationMixer(model);
+                gltf.animations.forEach(clip => {
+                    const action = mixer.clipAction(clip);
+                    action.play();
+                    mixer.setTime(0);
+                    action.stop();
+                });
+            }
+
+            // Désactiver les ombres sur les meshes
+            model.traverse(child => {
+                if (child.isMesh) {
+                    child.castShadow    = false;
+                    child.receiveShadow = false;
+                }
+            });
+
+            // Centrer le modèle
+            const box    = new THREE.Box3().setFromObject(model);
+            const center = box.getCenter(new THREE.Vector3());
+            const size   = box.getSize(new THREE.Vector3());
+            model.position.sub(center);
+
+            // Ajuster la caméra — distance = maxDim * factor
+            const maxDim = Math.max(size.x, size.y, size.z);
+            const factor = opts.camFactor !== undefined ? opts.camFactor : 1.5;
+            const dist   = maxDim * factor;
+            if (opts.camSide === 'right') {
+                camera.position.set(-dist, dist * 0.8, dist);
+            } else {
+                camera.position.set(dist, dist * 0.8, dist);
+            }
+            // FOV personnalisable : plus grand = modèle plus gros à l'écran
+            camera.fov = opts.fov || 45;
+            camera.updateProjectionMatrix();
+            camera.lookAt(0, 0, 0);
+
+            scene.add(model);
+        },
+
+        function(xhr) {
+            const pct = Math.round(xhr.loaded / xhr.total * 100);
+            loading.textContent = 'Chargement ' + pct + '%';
+        },
+
+        function(err) {
+            loading.textContent = 'Modèle introuvable';
+            console.warn('GLB non trouvé :', opts.modelPath, err);
+        }
+    );
+
+    // ── Animation ────────────────────────────────────────
+    let time = 0;
+    const dir = opts.rotDir || 1;
+    function animate() {
+        requestAnimationFrame(animate);
+        time += 0.008;
+        scene.rotation.y = dir * time * 0.6;
+        scene.rotation.z = Math.sin(time * 0.7) * (Math.PI / 6);
+        scene.rotation.x = Math.sin(time * 0.4) * (Math.PI / 12);
+        renderer.render(scene, camera);
+    }
+    animate();
+}
+
+// ── Attendre que GLTFLoader soit dispo ───────────────────
+const gltfScript = document.createElement('script');
+gltfScript.src = 'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js';
+gltfScript.onload = function() {
+
+    // Viewer GAUCHE — Mirage
+    creerViewer({
+        canvasId    : 'viewer3d',
+        loadingId   : 'viewer3d-loading',
+        containerId : 'viewer3d-container',
+        modelPath   : 'cuenca_techdefense%20-%20v_4/public/models/mirage.glb',
+        rotDir      : 1,
+        camSide     : 'left',
+        camFactor   : 0.75,   // caméra très proche
+        fov         : 80      // grand angle = modèle qui remplit l'écran
+    });
+
+    // Viewer DROITE — rafale
+    creerViewer({
+        canvasId    : 'viewer3d-right',
+        loadingId   : 'viewer3d-loading-right',
+        containerId : 'viewer3d-container-right',
+        modelPath   : 'cuenca_techdefense%20-%20v_4/public/models/rafale.glb',
+        rotDir      : -1,
+        camSide     : 'right',
+        camFactor   : 1.5,
+        fov         : 45
+    });
+
+};
+document.head.appendChild(gltfScript);
+</script>
+
+        <nav id="menu_gauche">
+            <h1>🔍 Rechercher</h1>
+            <form id="form-recherche">
+                <input type="search" id="terme-recherche" list="suggestions" placeholder="Nom d'un produit" autocomplete="off" required>
+                <datalist id="suggestions"></datalist>
+            </form>
+            <h1>📂 Catégories</h1>
+            <ul id="liste-categories"></ul>
+        </nav>
+        <div id="vue" style="display:contents"></div>
+    </div>
+
+    <footer>
+        <nav id="menu_bas">
+            <ul>
+                <li><a href="#/">🏠 Accueil</a></li><li>|</li>
+                <li><a href="#/panier">🛒 Panier</a></li><li>|</li>
+                <li><a href="#/info/contact">✉️ Contact</a></li><li>|</li>
+                <li><a href="https://github.com/XVI-mathieu/cuenca_techdefense_web">Code source</a></li>
+            </ul>
+        </nav>
+        <p>TechDefense — Projet de BTS SIO option SLAM · Mathieu Cuenca &copy; 2026</p>
+    </footer>
+
+<script>
+var DONNEES = {"cats": ["Drones", "Cyber & IA", "Vision & Optique", "Protection", "Comm. Tactique", "Robotique", "Energie", "Civil Tech"], "produits": [{"id": 1, "nom": "DroneSentinel X1", "description": "Drone de surveillance autonome, portée 15km, caméra 4K + IR", "prix": 4999.99, "image": "drone_sentinel_x1.jpg", "cat": "Drones"}, {"id": 2, "nom": "SwarmBot Mini", "description": "Drone d'essaim micro, IA embarquée, déploiement en 30s", "prix": 1299.99, "image": "swarmbot_mini.jpg", "cat": "Drones"}, {"id": 3, "nom": "AquaDrone D7", "description": "Drone sous-marin exploration, profondeur 200m, sonar HD", "prix": 8750.0, "image": "aquadrone_d7.jpg", "cat": "Drones"}, {"id": 4, "nom": "VerticalStrike V2", "description": "VTOL furtif longue endurance, 6h de vol, charge utile 3kg", "prix": 15999.99, "image": "verticalstrike_v2.jpg", "cat": "Drones"}, {"id": 5, "nom": "MicroReco 360", "description": "Drone de reconnaissance poche, déploiement 10s, vision 360°", "prix": 899.0, "image": "microreco_360.jpg", "cat": "Drones"}, {"id": 6, "nom": "CyberShield Pro", "description": "Système IA détection d'intrusion réseau en temps réel", "prix": 3499.99, "image": "cybershield_pro.jpg", "cat": "Cyber & IA"}, {"id": 7, "nom": "QuantumCrypt Q5", "description": "Module chiffrement quantique, clés 256 qubits, certifié ANSSI", "prix": 12499.0, "image": "quantumcrypt_q5.jpg", "cat": "Cyber & IA"}, {"id": 8, "nom": "TacticalAI Core", "description": "Processeur IA edge computing militaire, -40°C à +85°C", "prix": 5999.0, "image": "tacticalai_core.jpg", "cat": "Cyber & IA"}, {"id": 9, "nom": "DataVault X", "description": "Boîtier stockage chiffré AES-512, destruction auto en cas d'alerte", "prix": 799.99, "image": "datavault_x.jpg", "cat": "Cyber & IA"}, {"id": 10, "nom": "NeuralScan Engine", "description": "IA reconnaissance faciale + comportementale, RGPD conforme", "prix": 2999.99, "image": "neuralscan_engine.jpg", "cat": "Cyber & IA"}, {"id": 11, "nom": "NightHawk TH400", "description": "Caméra thermique militaire, portée 4km, détection humaine", "prix": 6800.0, "image": "nighthawk_th400.jpg", "cat": "Vision & Optique"}, {"id": 12, "nom": "OptoSight 12x", "description": "Lunette de visée numérique 4K, calculateur balistique intégré", "prix": 2350.0, "image": "optosight_12x.jpg", "cat": "Vision & Optique"}, {"id": 13, "nom": "HoloVisor MK3", "description": "Visière tête haute holographique, affichage AR tactique", "prix": 4100.0, "image": "holovisor_mk3.jpg", "cat": "Vision & Optique"}, {"id": 14, "nom": "LiDAR Scout Pro", "description": "Capteur LiDAR 360° longue portée, cartographie 3D temps réel", "prix": 9999.0, "image": "lidar_scout_pro.jpg", "cat": "Vision & Optique"}, {"id": 15, "nom": "MicroLens Spy", "description": "Caméra miniature sans fil 4K, autonomie 48h, résistante à l'eau", "prix": 449.99, "image": "microlens_spy.jpg", "cat": "Vision & Optique"}, {"id": 16, "nom": "ArmorPlex NanoSuit", "description": "Gilet balistique nanofibre NIJ IV, poids 3,2kg ultra-léger", "prix": 1899.0, "image": "armorplex_nanosuit.jpg", "cat": "Protection"}, {"id": 17, "nom": "BlastShield v4", "description": "Bouclier antiexplosif composite, résiste IED jusqu'à 5kg", "prix": 3200.0, "image": "blastshield_v4.jpg", "cat": "Protection"}, {"id": 18, "nom": "EMPGuard Cage", "description": "Cage de Faraday portable, protection EMP pour équipements", "prix": 599.99, "image": "empguard_cage.jpg", "cat": "Protection"}, {"id": 19, "nom": "CBRNMask F3", "description": "Masque NRBC filtration P3+, protection agents chimiques & bio", "prix": 399.0, "image": "cbrnmask_f3.jpg", "cat": "Protection"}, {"id": 20, "nom": "ArmorBot Shield", "description": "Bouclier robotisé télécommandé, résistance 7.62mm, caméra HD", "prix": 7500.0, "image": "armorbot_shield.jpg", "cat": "Protection"}, {"id": 21, "nom": "TacRadio ST8", "description": "Radio tactique chiffrée OTAN, portée 50km, brouillage anti-jam", "prix": 1499.99, "image": "tacradio_st8.jpg", "cat": "Comm. Tactique"}, {"id": 22, "nom": "MeshNet Node X", "description": "Nœud réseau maillé militaire, déploiement 60s, WiFi 6E chiffré", "prix": 899.0, "image": "meshnet_node_x.jpg", "cat": "Comm. Tactique"}, {"id": 23, "nom": "SatComm Micro", "description": "Terminal communication satellitaire de poche, Starlink + milsec", "prix": 2199.0, "image": "satcomm_micro.jpg", "cat": "Comm. Tactique"}, {"id": 24, "nom": "JammerStop J9", "description": "Détecteur et neutraliseur de brouillage RF, gamme 20MHz-6GHz", "prix": 3750.0, "image": "jammerstop_j9.jpg", "cat": "Comm. Tactique"}, {"id": 25, "nom": "CryptoPhone TD1", "description": "Smartphone durci chiffrement bout en bout, IP68, certifié DGA", "prix": 1650.0, "image": "cryptophone_td1.jpg", "cat": "Comm. Tactique"}, {"id": 26, "nom": "GroundBot RX3", "description": "Robot terrestre déminage télécommandé, bras manipulateur 6-axes", "prix": 18500.0, "image": "groundbot_rx3.jpg", "cat": "Robotique"}, {"id": 27, "nom": "ExoSkel Cargo v2", "description": "Exosquelette logistique, charge max 80kg, autonomie 8h", "prix": 9800.0, "image": "exoskel_cargo_v2.jpg", "cat": "Robotique"}, {"id": 28, "nom": "NanoBot Med", "description": "Micro-robot chirurgie d'urgence téléguidée sur le terrain", "prix": 22000.0, "image": "nanobot_med.jpg", "cat": "Robotique"}, {"id": 29, "nom": "SpiderDrone R6", "description": "Robot araignée 6 pattes exploration terrain accidenté, IA", "prix": 6400.0, "image": "spiderdrone_r6.jpg", "cat": "Robotique"}, {"id": 30, "nom": "LogiArm Pro", "description": "Bras robotique autonome logistique, tri et transport de caisses", "prix": 4200.0, "image": "logiarm_pro.jpg", "cat": "Robotique"}, {"id": 31, "nom": "SolarPack Tactical", "description": "Panneau solaire pliable militaire 300W, charge USB-C & 12V", "prix": 349.99, "image": "solarpack_tactical.jpg", "cat": "Energie"}, {"id": 32, "nom": "PowerCell H2 Pro", "description": "Pile à combustible hydrogène portable 1kW, 72h d'autonomie", "prix": 2499.0, "image": "powercell_h2_pro.jpg", "cat": "Energie"}, {"id": 33, "nom": "EMP Pulse Shield", "description": "Générateur protection EMP actif, rayon 50m, déclenchement 0.1s", "prix": 8900.0, "image": "emp_pulse_shield.jpg", "cat": "Energie"}, {"id": 34, "nom": "ThermoGen X", "description": "Générateur thermoélectrique corporal, recharge devices via chaleur", "prix": 199.99, "image": "thermogen_x.jpg", "cat": "Energie"}, {"id": 35, "nom": "BattleBank 50k", "description": "Batterie externe ultra robuste 50000mAh, IP67, choc résistant", "prix": 149.99, "image": "battlebank_50k.jpg", "cat": "Energie"}, {"id": 36, "nom": "SmartHelmet Pro", "description": "Casque connecté chantier : IA détection danger, GPS, WiFi", "prix": 899.0, "image": "smarthelmet_pro.jpg", "cat": "Civil Tech"}, {"id": 37, "nom": "BodyCam 4K Ultra", "description": "Caméra corporelle police/sécurité, 4K HDR, GPS, 12h batterie", "prix": 599.99, "image": "bodycam_4k_ultra.jpg", "cat": "Civil Tech"}, {"id": 38, "nom": "DriveShield DAS", "description": "Système anticollision véhicule civil, IA prédictive, LiDAR", "prix": 1299.0, "image": "driveshield_das.jpg", "cat": "Civil Tech"}, {"id": 39, "nom": "AirPure CBR", "description": "Purificateur d'air CBRN portable, alarme détection gaz toxiques", "prix": 399.0, "image": "airpure_cbr.jpg", "cat": "Civil Tech"}, {"id": 40, "nom": "MediScan AI", "description": "Scanner diagnostic IA portable, ECG + O2 + glycémie en 30s", "prix": 749.99, "image": "mediscan_ai.jpg", "cat": "Civil Tech"}, {"id": 41, "nom": "StealthWing S3", "description": "Drone ailé furtif, signature radar minimale, portée 80km", "prix": 24999.99, "image": "stealthwing_s3.jpg", "cat": "Drones"}, {"id": 42, "nom": "OctoSurveillance", "description": "Drone octorotor surveillance urbaine, 8h vol, zoom 30x optique", "prix": 6200.0, "image": "octo_surveillance.jpg", "cat": "Drones"}, {"id": 43, "nom": "IceDrone Arctic", "description": "Drone opérations polaires, résistant -50°C, dégivrage actif", "prix": 11500.0, "image": "icedrone_arctic.jpg", "cat": "Drones"}, {"id": 44, "nom": "SwarmCommander SC1", "description": "Hub de contrôle essaim jusqu'à 50 drones simultanés", "prix": 8800.0, "image": "swarmcommander_sc1.jpg", "cat": "Drones"}, {"id": 45, "nom": "CargoLift CL5", "description": "Drone cargo VTOL, charge utile 10kg, livraison tactique 20km", "prix": 9400.0, "image": "cargolift_cl5.jpg", "cat": "Drones"}, {"id": 46, "nom": "NanoFly NF1", "description": "Drone de poche 50g, déploiement 5s, caméra 1080p, autonomie 20min", "prix": 299.0, "image": "nanofly_nf1.jpg", "cat": "Drones"}, {"id": 47, "nom": "PenTest AI Suite", "description": "Suite de test de pénétration IA automatisé, certifiée ANSSI", "prix": 7499.0, "image": "pentest_ai_suite.jpg", "cat": "Cyber & IA"}, {"id": 48, "nom": "SentinelNode MK2", "description": "Serveur edge sécurisé IA, traitement 10Gbps, chiffrement HW", "prix": 9200.0, "image": "sentinelnode_mk2.jpg", "cat": "Cyber & IA"}, {"id": 49, "nom": "DeepFake Detector", "description": "Détecteur IA deepfake audio/vidéo, précision 99.2%", "prix": 1800.0, "image": "deepfake_detector.jpg", "cat": "Cyber & IA"}, {"id": 50, "nom": "CyberHunter Pro", "description": "Plateforme chasse aux menaces APT, corrélation SIEM intégrée", "prix": 5500.0, "image": "cyberhunter_pro.jpg", "cat": "Cyber & IA"}, {"id": 51, "nom": "AIThreat Analyzer", "description": "Analyseur de menaces IA, ingestion 1M events/sec, alertes ML", "prix": 4300.0, "image": "aithreat_analyzer.jpg", "cat": "Cyber & IA"}, {"id": 52, "nom": "ThermoSight T800", "description": "Bi-oculaire thermique, fusion visible/IR, portée détection 6km", "prix": 9800.0, "image": "thermosight_t800.jpg", "cat": "Vision & Optique"}, {"id": 53, "nom": "NightScope NS5", "description": "Lunette vision nocturne Gen3+, gain 50000x, auto-brillance", "prix": 3600.0, "image": "nightscope_ns5.jpg", "cat": "Vision & Optique"}, {"id": 54, "nom": "LaserRange LR3", "description": "Télémètre laser militaire, portée 10km, précision ±1m, IP67", "prix": 2100.0, "image": "laserrange_lr3.jpg", "cat": "Vision & Optique"}, {"id": 55, "nom": "SpectroEye SE2", "description": "Caméra hyperspectrale portable, détection matières dangereuses", "prix": 14500.0, "image": "spectroeye_se2.jpg", "cat": "Vision & Optique"}, {"id": 56, "nom": "DroneEye Tracker", "description": "Système poursuite automatique drones hostiles, IA, 360°", "prix": 6700.0, "image": "droneeye_tracker.jpg", "cat": "Vision & Optique"}, {"id": 57, "nom": "HelmShield HX2", "description": "Casque balistique intégral IIIA+ avec visière AR intégrée", "prix": 2400.0, "image": "helmshield_hx2.jpg", "cat": "Protection"}, {"id": 58, "nom": "FireStop Suit F2", "description": "Combinaison anti-feu militaire, résistance 1000°C, 30 min", "prix": 1750.0, "image": "firestop_suit_f2.jpg", "cat": "Protection"}, {"id": 59, "nom": "KneePad Tactique", "description": "Genouillères tactiques renforcées, absorption choc 5kJ", "prix": 89.99, "image": "kneepad_tactique.jpg", "cat": "Protection"}, {"id": 60, "nom": "AntiDrone Shield", "description": "Bouclier électronique anti-drone, brouillage ciblé 500m", "prix": 4950.0, "image": "antidrone_shield.jpg", "cat": "Protection"}, {"id": 61, "nom": "CamoSuit Adaptive", "description": "Combinaison camouflage adaptatif thermique, 8 profils terrain", "prix": 3300.0, "image": "camosuit_adaptive.jpg", "cat": "Protection"}, {"id": 62, "nom": "TacRepeater TR3", "description": "Répéteur tactique portable, extension portée radio ×10, IP68", "prix": 1250.0, "image": "tacrepeater_tr3.jpg", "cat": "Comm. Tactique"}, {"id": 63, "nom": "SkyLink HAPS", "description": "Terminal liaison stratosphérique HAPS, débit 100Mbps", "prix": 18000.0, "image": "skylink_haps.jpg", "cat": "Comm. Tactique"}, {"id": 64, "nom": "SecureMesh Pro", "description": "Kit réseau maillé sécurisé 16 nœuds, chiffrement AES-256", "prix": 6800.0, "image": "securemesh_pro.jpg", "cat": "Comm. Tactique"}, {"id": 65, "nom": "DataBurst Micro", "description": "Émetteur burst données chiffré, transmission 1Go en 2s", "prix": 2900.0, "image": "databurst_micro.jpg", "cat": "Comm. Tactique"}, {"id": 66, "nom": "VoiceShield VS1", "description": "Module chiffrement vocal temps réel, compatible tous radios", "prix": 750.0, "image": "voiceshield_vs1.jpg", "cat": "Comm. Tactique"}, {"id": 67, "nom": "AquaBot Rescue", "description": "Robot nageur secours autonome, portée 2km, capteurs vitaux", "prix": 12500.0, "image": "aquabot_rescue.jpg", "cat": "Robotique"}, {"id": 68, "nom": "SerpentBot SB2", "description": "Robot serpentin infiltration, diamètre 5cm, caméra HD, 4h", "prix": 7800.0, "image": "serpentbot_sb2.jpg", "cat": "Robotique"}, {"id": 69, "nom": "CargoMule CM4", "description": "Robot mule logistique quadrupède, charge 150kg, terrain 45°", "prix": 28000.0, "image": "cargomule_cm4.jpg", "cat": "Robotique"}, {"id": 70, "nom": "MedBot Field", "description": "Robot médical terrain, défibrillateur + bandage auto + IA diag", "prix": 16000.0, "image": "medbot_field.jpg", "cat": "Robotique"}, {"id": 71, "nom": "SurveillanceBot SB3", "description": "Robot de patrouille autonome, IA détection intrusion, 12h", "prix": 11200.0, "image": "surveillancebot_sb3.jpg", "cat": "Robotique"}, {"id": 72, "nom": "WindGen Micro", "description": "Éolienne portable 200W, déploiement 5min, charge USB et 12V", "prix": 480.0, "image": "windgen_micro.jpg", "cat": "Energie"}, {"id": 73, "nom": "NuclearCell NC1", "description": "Cellule isotopique longue durée 10W, autonomie 10 ans, blindée", "prix": 9900.0, "image": "nuclearcell_nc1.jpg", "cat": "Energie"}, {"id": 74, "nom": "SuperCap Pack", "description": "Pack supercondensateurs 5kJ, recharge 10s, 1M cycles, IP67", "prix": 1200.0, "image": "supercap_pack.jpg", "cat": "Energie"}, {"id": 75, "nom": "HydroPack HP3", "description": "Générateur hydrogène électrolyseur, prod 50L H2/h, portable", "prix": 3800.0, "image": "hydropack_hp3.jpg", "cat": "Energie"}, {"id": 76, "nom": "SolarFlex SF1", "description": "Film solaire flexible 150W/m², adhésif, découpe sur mesure", "prix": 220.0, "image": "solarflex_sf1.jpg", "cat": "Energie"}, {"id": 77, "nom": "FireAlert FA2", "description": "Détecteur incendie IA multi-capteurs, alerte sous 3s, IP65", "prix": 180.0, "image": "firealert_fa2.jpg", "cat": "Civil Tech"}, {"id": 78, "nom": "CrowdControl CC1", "description": "Système gestion foule IA, comptage, flux, détection anomalie", "prix": 3400.0, "image": "crowdcontrol_cc1.jpg", "cat": "Civil Tech"}, {"id": 79, "nom": "TacticStretch TS1", "description": "Brancard tactique ultra-léger 1,8kg, charge 200kg, pliable 30s", "prix": 220.0, "image": "tacticstretch_ts1.jpg", "cat": "Civil Tech"}, {"id": 80, "nom": "EchoLocator EL1", "description": "Détecteur victimes sous décombres, radar UWB, portée 5m", "prix": 4200.0, "image": "echolocator_el1.jpg", "cat": "Civil Tech"}, {"id": 81, "nom": "SafeZone Beacon", "description": "Balise sécurité zone sinistrée, GPS + LoRa, autonomie 30j", "prix": 350.0, "image": "safezone_beacon.jpg", "cat": "Civil Tech"}]};
+var BASE = 'cuenca_techdefense%20-%20v_4/';
+var ICONES = {'Drones':'🚁','Cyber & IA':'🔐','Vision & Optique':'👁️','Protection':'🛡️','Comm. Tactique':'📡','Robotique':'🤖','Energie':'⚡','Civil Tech':'🏭'};
+
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function euros(n) { return n.toLocaleString('fr-FR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' €'; }
+function produitParId(id) { return DONNEES.produits.filter(function (p) { return p.id === id; })[0]; }
+
+// ---------- panier (localStorage : reste dans le navigateur) ----------
+function lirePanier() { try { return JSON.parse(localStorage.getItem('td_panier')) || {}; } catch (e) { return {}; } }
+function ecrirePanier(p) { try { localStorage.setItem('td_panier', JSON.stringify(p)); } catch (e) {} majPastille(); }
+function majPastille() {
+    var n = 0, p = lirePanier(); for (var k in p) n += p[k];
+    var el = document.getElementById('pastille');
+    el.style.display = n > 0 ? '' : 'none'; el.textContent = n;
+}
+
+// ---------- vues ----------
+function vueAccueil() {
+    var cartes = DONNEES.cats.map(function (c) {
+        return '<a class="cat-card" href="#/categorie/' + encodeURIComponent(c) + '"><span class="cat-icon">' + (ICONES[c] || '📦') +
+               '</span><span class="cat-label">' + esc(c) + '</span></a>';
+    }).join('');
+    return '<section id="accueil">' +
+      '<div class="hero-banner"><img src="' + BASE + 'public/images/banner.jpg" alt="TechDefense" onerror="this.style.display=\'none\'">' +
+      '<div class="hero-overlay"><h1 class="hero-titre">🛡️ TechDefense</h1>' +
+      '<p class="hero-sous-titre">Technologies de Défense, Cybersécurité &amp; Innovation Tactique</p>' +
+      '<a href="#/categorie/Drones" class="hero-cta">Découvrir nos produits →</a></div></div>' +
+      '<div class="home-stats">' +
+      '<div class="home-stat"><span class="home-stat-nb">' + DONNEES.produits.length + '</span><span class="home-stat-label">Produits</span></div>' +
+      '<div class="home-stat"><span class="home-stat-nb">' + DONNEES.cats.length + '</span><span class="home-stat-label">Catégories</span></div>' +
+      '<div class="home-stat"><span class="home-stat-nb">🔒</span><span class="home-stat-label">Paiement sécurisé</span></div>' +
+      '<div class="home-stat"><span class="home-stat-nb">🚀</span><span class="home-stat-label">Livraison rapide</span></div></div>' +
+      '<div class="home-tip">💡 Cliquez sur une catégorie dans le menu de gauche pour afficher les produits correspondants.</div>' +
+      '<h2 class="titre-section">Nos catégories</h2><div class="categorie-grid">' + cartes + '</div></section>';
+}
+
+function vueProduits(titre, liste) {
+    var h = '<section id="produits"><h1>Produits — ' + esc(titre) + '</h1>';
+    if (!liste.length) return h + '<p>Aucun produit trouvé.</p></section>';
+    liste.forEach(function (p) {
+        h += '<article class="produit"><aside><img src="' + BASE + 'public/images/produits/' + esc(p.image) + '" alt="' + esc(p.nom) +
+             '" onerror="this.src=\'' + BASE + 'public/images/no_image.png\'; this.onerror=null;"></aside><aside>' +
+             '<h1>' + esc(p.nom) + '</h1><p>' + esc(p.description) + '</p><p><strong>Prix : ' + euros(p.prix) + '</strong></p>' +
+             '<form class="ajout-panier" data-id="' + p.id + '"><label for="qte' + p.id + '">Qté</label>' +
+             '<input type="number" id="qte' + p.id + '" value="1" min="1" max="99"> ' +
+             '<button type="submit" class="btn">🛒 Ajouter au panier</button></form></aside></article>';
+    });
+    return h + '</section>';
+}
+
+function vuePanier() {
+    var p = lirePanier(), ids = Object.keys(p);
+    if (!ids.length) {
+        return '<section id="panier"><h1>🛒 Mon Panier</h1><div class="panier-vide"><p class="panier-vide-icone">🛒</p>' +
+               '<p>Votre panier est vide.</p><p><small>Naviguez par catégorie pour ajouter des produits.</small></p>' +
+               '<a class="btn" href="#/">🏠 Retour à l\'accueil</a></div></section>';
+    }
+    var total = 0, lignes = ids.map(function (id) {
+        var pr = produitParId(+id), q = p[id], st = pr.prix * q; total += st;
+        return '<tr><td><strong class="nom-produit">' + esc(pr.nom) + '</strong></td><td>' + euros(pr.prix) + '</td>' +
+               '<td><form class="form-quantite" data-id="' + id + '"><input type="number" value="' + q + '" min="1" max="99"> <input type="submit" value="✓" title="Mettre à jour la quantité"></form></td>' +
+               '<td><strong class="prix">' + euros(st) + '</strong></td>' +
+               '<td><a class="supprimer" href="#/panier" data-retirer="' + id + '">🗑 Retirer</a></td></tr>';
+    }).join('');
+    return '<section id="panier"><h1>🛒 Mon Panier</h1><div class="table-responsive"><table><thead><tr><th>Produit</th><th>Prix unitaire</th><th>Quantité</th><th>Sous-total</th><th>Action</th></tr></thead>' +
+           '<tbody>' + lignes + '</tbody><tfoot><tr><td colspan="3" class="total-libelle">Total de la commande :</td><td colspan="2" class="total-montant">' + euros(total) + '</td></tr></tfoot></table></div>' +
+           '<div class="actions-panier"><a class="supprimer" href="#/panier" data-vider="1">🗑 Vider le panier</a><div>' +
+           '<a class="btn btn-contour" href="#/">← Continuer mes achats</a> <a class="btn" href="#/info/commande">✅ Passer la commande</a></div></div>' +
+           '<p class="info-livraison">🚚 <strong>Livraison gratuite</strong> en France métropolitaine dès 50 € d\'achat. &nbsp;|&nbsp; 🔒 Paiement <strong>100 % sécurisé</strong>.</p></section>';
+}
+
+var INFOS = {
+    contact:   ['✉️ Contact', 'Le formulaire de contact envoie un e-mail depuis le serveur PHP : il n\'est pas disponible dans cette vitrine statique.'],
+    connexion: ['🔑 Connexion', 'La connexion des clients et de l\'administrateur utilise les sessions PHP et la base MySQL : elle n\'est pas disponible dans cette vitrine statique.'],
+    commande:  ['✅ Commande', 'La validation d\'une commande (réservée aux clients connectés) s\'enregistre dans MySQL via des procédures stockées : elle n\'est pas disponible dans cette vitrine statique. Aucune commande réelle n\'est passée ici.']
+};
+function vueInfo(cle) {
+    var i = INFOS[cle] || ['Information', 'Page introuvable.'];
+    return '<section id="info"><h1>' + i[0] + '</h1><div class="note-vitrine">' + i[1] + '</div>' +
+           '<p>Le code complet de la boutique (PHP MVC, PDO, Ajax, administration) est dans le dépôt : ' +
+           '<a href="https://github.com/XVI-mathieu/cuenca_techdefense_web">github.com/XVI-mathieu/cuenca_techdefense_web</a>.</p>' +
+           '<a class="btn" href="#/">🏠 Retour à l\'accueil</a></section>';
+}
+
+// ---------- routage par le fragment d'URL ----------
+function afficher() {
+    var seg = location.hash.replace(/^#\/?/, '').split('/').map(decodeURIComponent), html;
+    if (seg[0] === 'categorie' && seg[1]) {
+        html = vueProduits(seg[1], DONNEES.produits.filter(function (p) { return p.cat === seg[1]; }));
+    } else if (seg[0] === 'recherche') {
+        var t = (seg[1] || '').toLowerCase();
+        html = vueProduits('recherche « ' + (seg[1] || '') + ' »', DONNEES.produits.filter(function (p) { return p.nom.toLowerCase().indexOf(t) !== -1; }));
+    } else if (seg[0] === 'panier') { html = vuePanier();
+    } else if (seg[0] === 'info') { html = vueInfo(seg[1]);
+    } else { html = vueAccueil(); }
+    document.getElementById('vue').innerHTML = html;
+    document.querySelectorAll('#liste-categories a').forEach(function (a) {
+        a.classList.toggle('active', seg[0] === 'categorie' && a.dataset.cat === seg[1]);
+    });
+    window.scrollTo(0, 0);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    document.getElementById('liste-categories').innerHTML = DONNEES.cats.map(function (c) {
+        return '<li><a data-cat="' + esc(c) + '" href="#/categorie/' + encodeURIComponent(c) + '">' + esc(c) + '</a></li>';
+    }).join('');
+
+    // recherche + autocomplétion (en local, sans Ajax serveur)
+    var champ = document.getElementById('terme-recherche'), liste = document.getElementById('suggestions');
+    champ.addEventListener('input', function () {
+        var t = champ.value.toLowerCase();
+        liste.innerHTML = t.length < 1 ? '' : DONNEES.produits.filter(function (p) { return p.nom.toLowerCase().indexOf(t) !== -1; })
+            .slice(0, 20).map(function (p) { return '<option value="' + esc(p.nom) + '">'; }).join('');
+    });
+    document.getElementById('form-recherche').addEventListener('submit', function (e) {
+        e.preventDefault(); location.hash = '#/recherche/' + encodeURIComponent(champ.value.trim());
+    });
+
+    // ajout / modification / retrait du panier (délégation d'événements)
+    document.getElementById('vue').addEventListener('submit', function (e) {
+        var f = e.target; e.preventDefault();
+        var q = Math.max(1, Math.min(99, parseInt(f.querySelector('input[type=number]').value, 10) || 1)), p = lirePanier();
+        if (f.classList.contains('ajout-panier')) {
+            p[f.dataset.id] = (p[f.dataset.id] || 0) + q; ecrirePanier(p);
+            var b = f.querySelector('button'); b.textContent = '✓ Ajouté'; setTimeout(function () { b.textContent = '🛒 Ajouter au panier'; }, 1200);
+        } else if (f.classList.contains('form-quantite')) { p[f.dataset.id] = q; ecrirePanier(p); afficher(); }
+    });
+    document.getElementById('vue').addEventListener('click', function (e) {
+        var a = e.target.closest('a'); if (!a) return;
+        if (a.dataset.retirer) { e.preventDefault(); var p = lirePanier(); delete p[a.dataset.retirer]; ecrirePanier(p); afficher(); }
+        if (a.dataset.vider && confirm('Vider entièrement votre panier ?')) { e.preventDefault(); ecrirePanier({}); afficher(); }
+    });
+
+    // menu burger (mobile)
+    var btn = document.getElementById('burgerBtn'), nav = document.getElementById('menu_haut');
+    btn.addEventListener('click', function () {
+        var ouvert = nav.classList.toggle('ouvert'); btn.classList.toggle('ouvert', ouvert); btn.setAttribute('aria-expanded', ouvert ? 'true' : 'false');
+    });
+    nav.querySelectorAll('a').forEach(function (a) { a.addEventListener('click', function () { nav.classList.remove('ouvert'); btn.classList.remove('ouvert'); }); });
+
+    window.addEventListener('hashchange', afficher);
+    majPastille(); afficher();
+});
+</script>
+</body>
+</html>
